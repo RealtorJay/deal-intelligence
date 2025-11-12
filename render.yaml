@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: deal-intelligence-api
+    env: python
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 30
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        value: https://deal-intelligence-frontend.onrender.com,http://localhost:3000
+
+  - type: web
+    name: deal-intelligence-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://deal-intelligence-api.onrender.com/api/v1
+
+databases:
+  - name: deal-intelligence-db
+    plan: free
+    databaseName: deal_intelligence
+    user: deal_intelligence_user
+
